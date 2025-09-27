@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futuro360 - Tu futuro profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  background: linear-gradient(to bottom, #1e2a5a, #141b40);
+  color: #fff;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 20px;
+  font-size: 2em;
+  font-weight: 700;
+  background-color: #101940;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+header img { height: 50px; width: 50px; }
+main {
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 20px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+}
+h2 { color: #f0f0f0; margin-bottom: 15px; }
+.question { margin-bottom: 20px; }
+label { display: block; margin: 8px 0; cursor: pointer; }
+input[type="radio"] { margin-right: 10px; }
+button {
+  background-color: #00bfff;
+  color: #101940;
+  border: none;
+  padding: 12px 25px;
+  font-size: 1em;
+  font-weight: bold;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+button:hover { background-color: #00d4ff; transform: translateY(-2px); }
+.results { display: none; margin-top: 30px; }
+.career-card {
+  background: #101940;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+  transition: transform 0.3s;
+}
+.career-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.6); }
+.career-card h3 { margin: 0 0 10px 0; color: #00bfff; }
+canvas { margin-top: 30px; background: #141b40; border-radius: 15px; padding: 15px; }
+.itinerary { background: #141b40; padding: 15px; border-radius: 12px; margin-top: 20px; }
+.itinerary h4 { margin-top: 0; color: #ffd700; }
+</style>
+</head>
+<body>
+<header>
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/Circle-icons-briefcase.svg" alt="Logo Futuro360">
+Futuro360
+</header>
+<main>
+<h2>Responde estas preguntas para descubrir tu futuro profesional</h2>
+<form id="quizForm">
+  <div class="question">
+    <p>1. ¿Prefieres trabajar con personas o tecnología?</p>
+    <label><input type="radio" name="q1" value="personas" required> Personas</label>
+    <label><input type="radio" name="q1" value="tecnologia"> Tecnología</label>
+  </div>
+  <div class="question">
+    <p>2. ¿Qué valoras más en un trabajo?</p>
+    <label><input type="radio" name="q2" value="seguridad" required> Seguridad</label>
+    <label><input type="radio" name="q2" value="creatividad"> Creatividad</label>
+    <label><input type="radio" name="q2" value="dinero"> Dinero</label>
+    <label><input type="radio" name="q2" value="libertad"> Libertad</label>
+  </div>
+  <div class="question">
+    <p>3. ¿Qué nivel de estudios prefieres?</p>
+    <label><input type="radio" name="q3" value="fp" required> FP</label>
+    <label><input type="radio" name="q3" value="uni"> Universidad</label>
+    <label><input type="radio" name="q3" value="curso"> Cursos Online</label>
+  </div>
+  <div class="question">
+    <p>4. ¿Cuánto te gustaría ganar al mes?</p>
+    <label><input type="radio" name="q4" value="1000-1500" required> 1000–1500€</label>
+    <label><input type="radio" name="q4" value="1500-2000"> 1500–2000€</label>
+    <label><input type="radio" name="q4" value="2000+"> Más de 2000€</label>
+  </div>
+  <div class="question">
+    <p>5. ¿Prefieres trabajar en oficina, al aire libre o viajando?</p>
+    <label><input type="radio" name="q5" value="oficina" required> Oficina</label>
+    <label><input type="radio" name="q5" value="aire_libre"> Al aire libre</label>
+    <label><input type="radio" name="q5" value="viajando"> Viajando</label>
+  </div>
+  <div class="question">
+    <p>6. ¿Te gustaría trabajar en equipo o solo?</p>
+    <label><input type="radio" name="q6" value="equipo" required> En equipo</label>
+    <label><input type="radio" name="q6" value="solo"> Solo</label>
+  </div>
+  <button type="submit">Ver mis opciones</button>
+</form>
+
+<div class="results" id="results">
+  <h2>🎯 Tus opciones recomendadas</h2>
+  <div id="careerList"></div>
+  <canvas id="salaryChart" width="400" height="200"></canvas>
+  <div class="itinerary" id="itinerary"></div>
+</div>
+</main>
+
+<script>
+// Base de datos ampliada de profesiones
+const data = [
+{"name":"Desarrollador Web","salary":1800,"demand":"alta","education":"FP / Cursos"},
+{"name":"Técnico en Ciberseguridad","salary":2000,"demand":"alta","education":"FP / Universidad"},
+{"name":"Auxiliar de Enfermería","salary":1400,"demand":"alta","education":"FP"},
+{"name":"Psicólogo","salary":1600,"demand":"media","education":"Universidad"},
+{"name":"Marketing Digital","salary":1700,"demand":"alta","education":"Cursos Online"},
+{"name":"Ingeniero Informático","salary":2200,"demand":"alta","education":"Universidad"},
+{"name":"Profesor de Secundaria","salary":3200,"demand":"media","education":"Universidad"},
+{"name":"Técnico en Administración de Sistemas","salary":2700,"demand":"alta","education":"FP"},
+{"name":"Técnico en Energías Renovables","salary":2900,"demand":"alta","education":"FP"},
+{"name":"Diseñador Gráfico","salary":2500,"demand":"media","education":"FP / Cursos"},
+{"name":"Logístico","salary":2200,"demand":"alta","education":"FP"},
+{"name":"Técnico en Audiología Protésica","salary":3000,"demand":"media","education":"FP"},
+{"name":"Técnico en Mecatrónica Industrial","salary":3200,"demand":"alta","education":"FP"},
+{"name":"Técnico en Química Industrial","salary":3400,"demand":"media","education":"FP"},
+{"name":"Técnico en Emergencias y Protección Civil","salary":2800,"demand":"alta","education":"FP"},
+{"name":"Técnico en Administración y Finanzas","salary":2600,"demand":"alta","education":"FP"},
+{"name":"Técnico en Educación Infantil","salary":2400,"demand":"alta","education":"FP / Universidad"},
+{"name":"Técnico en Cuidados Auxiliares de Enfermería","salary":2000,"demand":"alta","education":"FP"},
+{"name":"Técnico en Gestión Administrativa","salary":2200,"demand":"alta","education":"FP"},
+{"name":"Técnico en Electricidad Industrial","salary":2700,"demand":"alta","education":"FP"},
+{"name":"Técnico en Instalaciones Frigoríficas","salary":2600,"demand":"media","education":"FP"},
+{"name":"Técnico en Automoción","salary":2800,"demand":"alta","education":"FP"},
+{"name":"Técnico en Energía Solar","salary":2900,"demand":"alta","education":"FP"},
+{"name":"Técnico en Robótica Industrial","salary":3100,"demand":"alta","education":"FP"},
+{"name":"Técnico en Redes y Telecomunicaciones","salary":3000,"demand":"alta","education":"FP"},
+{"name":"Técnico en Desarrollo de Aplicaciones Web","salary":3200,"demand":"alta","education":"FP"},
+{"name":"Técnico en Desarrollo de Aplicaciones Multiplataforma","salary":3300,"demand":"alta","education":"FP"},
+{"name":"Técnico en Administración de Redes","salary":3000,"demand":"alta","education":"FP"},
+{"name":"Técnico en Programación de la Producción en Fabricación Mecánica","salary":3200,"demand":"alta","education":"FP"}
+];
+
+const form = document.getElementById("quizForm");
+const resultsDiv = document.getElementById("results");
+const careerList = document.getElementById("careerList");
+const itineraryDiv = document.getElementById("itinerary");
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  const q1 = form.q1.value;
+  const q3 = form.q3.value;
+
+  // Filtrado por interés y nivel de estudios
+  let careers = data.filter(c=>{
+    let matchInterest = false;
+    if(q1==="tecnologia" && (c.name.toLowerCase().includes("web") || c.name.toLowerCase().includes("informática") || c.name.toLowerCase().includes("ciber") || c.name.toLowerCase().includes("redes") || c.name.toLowerCase().includes("robótica") || c.name.toLowerCase().includes("desarrollo") )) matchInterest=true;
+    if(q1==="personas" && (c.name.toLowerCase().includes("enfermería") || c.name.toLowerCase().includes("psicólogo") || c.name.toLowerCase().includes("educación") || c.name.toLowerCase().includes("marketing"))) matchInterest=true;
+    let matchEducation = c.education.toLowerCase().includes(q3);
+    return matchInterest && matchEducation;
+  });
+
+  // Mostrar resultados en tarjetas
+  careerList.innerHTML = "";
+  careers.forEach(c=>{
+    const card = document.createElement("div");
+    card.className="career-card";
+    card.innerHTML=`<h3>${c.name}</h3>
+    <p>Salario medio: ${c.salary} €/mes</p>
+    <p>Demanda laboral: ${c.demand}</p>
+    <p>Estudios recomendados: ${c.education}</p>`;
+    careerList.appendChild(card);
+  });
+
+  // Itinerario educativo
+  let itinerary = `<h4>Itinerario recomendado:</h4><ol>`;
+  careers.forEach(c=>{
+    if(c.education.toLowerCase().includes("fp")) itinerary+=`<li>FP en ${c.name}</li>`;
+    if(c.education.toLowerCase().includes("cursos")) itinerary+=`<li>Curso especializado en ${c.name}</li>`;
+    if(c.education.toLowerCase().includes("universidad")) itinerary+=`<li>Universidad relacionada con ${c.name}</li>`;
+  });
+  itinerary+="</ol>";
+  itineraryDiv.innerHTML=itinerary;
+
+  // Gráfico de salarios
+  const ctx = document.getElementById('salaryChart').getContext('2d');
+  new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels: careers.map(c=>c.name),
+      datasets:[{label:'Salario medio (€)', data:careers.map(c=>c.salary), backgroundColor:'#00bfff'}]
+    },
+    options:{responsive:true, scales:{y:{beginAtZero:true}}, plugins:{legend:{display:false}}}
+  });
+
+  resultsDiv.style.display="block";
+});
+</script>
+</body>
+</html>
